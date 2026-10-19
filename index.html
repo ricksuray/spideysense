@@ -19,10 +19,9 @@
 
 				<!-- Intro -->
 					<div id="intro">
-						<h1>This is..<br />
-						Massively</h1>
-						<p>A free, fully responsive HTML5 + CSS3 site template designed by <a href="https://twitter.com/ajlkn">@ajlkn</a> for <a href="https://html5up.net">HTML5 UP</a><br />
-						and released for free under the <a href="https://html5up.net/license">Creative Commons license</a>.</p>
+						<h1>Rickey Suray's<br />
+						Website</h1>
+						<p>A fully responsive HTML5 + CSS3 site</a>
 						<ul class="actions">
 							<li><a href="#header" class="button icon solid solo fa-arrow-down scrolly">Continue</a></li>
 						</ul>
@@ -52,20 +51,22 @@
 					<div id="main">
 
 						<!-- Featured Post -->
-							<article class="post featured">
-								<header class="major">
-									<span class="date">April 25, 2017</span>
-									<h2><a href="#">And this is a<br />
-									massive headline</a></h2>
-									<p>Aenean ornare velit lacus varius enim ullamcorper proin aliquam<br />
-									facilisis ante sed etiam magna interdum congue. Lorem ipsum dolor<br />
-									amet nullam sed etiam veroeros.</p>
-								</header>
-								<a href="#" class="image main"><img src="/var/www/spideysense/images/pic01.jpg" alt="" /></a>
-								<ul class="actions special">
-									<li><a href="#" class="button large">Full Story</a></li>
-								</ul>
-							</article>
+					<article class="post featured">
+    <header class="major">
+        <span class="date">April 25, 2017</span>
+        <h2><a href="subpage1.html">And this is a<br />
+        massive headline</a></h2>
+        <p>Aenean ornare velit lacus varius enim ullamcorper proin aliquam<br />
+        facilisis ante sed etiam magna interdum congue. Lorem ipsum dolor<br />
+        amet nullam sed etiam veroeros.</p>
+    </header>
+    <!-- CHANGED href="#" to href="subpage1.html" -->
+    <a href="subpage1.html" class="image main"><img src="images/pic01.jpg" alt="" /></a>
+    <ul class="actions special">
+        <!-- CHANGED href="#" to href="subpage1.html" -->
+        <li><a href="subpage1.html" class="button large">Full Story</a></li>
+    </ul>
+</article>
 
 						<!-- Posts -->
 							<section class="posts">
@@ -161,28 +162,31 @@
 					</div>
 
 				<!-- Footer -->
-					<footer id="footer">
-						<section>
-							<form method="post" action="#">
-								<div class="fields">
-									<div class="field">
-										<label for="name">Name</label>
-										<input type="text" name="name" id="name" />
-									</div>
-									<div class="field">
-										<label for="email">Email</label>
-										<input type="text" name="email" id="email" />
-									</div>
-									<div class="field">
-										<label for="message">Message</label>
-										<textarea name="message" id="message" rows="3"></textarea>
-									</div>
-								</div>
-								<ul class="actions">
-									<li><input type="submit" value="Send Message" /></li>
-								</ul>
-							</form>
-						</section>
+					<!-- Footer -->
+<footer id="footer">
+    <section>
+<!-- Finalized Native Form: Pure HTML bypassing all scripts and proxy walls -->
+<form method="POST" action="https://formspree.io/f/mzedqgjz">
+    <div class="fields">
+        <div class="field">
+            <label for="name">Name</label>
+            <input type="text" name="name" id="name" required />
+        </div>
+        <div class="field">
+            <label for="email">Email</label>
+            <input type="email" name="email" id="email" required />
+        </div>
+        <div class="field">
+            <label for="message">Message</label>
+            <textarea name="message" id="message" rows="3" required></textarea>
+        </div>
+    </div>
+    <ul class="actions">
+        <li><input type="submit" value="Send Message" /></li>
+    </ul>
+</form>
+    </section>
+
 						<section class="split contact">
 							<section class="alt">
 								<h3>Address</h3>
