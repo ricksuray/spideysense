@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>HomeLab Command Portal</title>
+  <title>HomeLab Command Portal For Rickey Suray</title>
   <style>
     :root {
       --bg-body: #0f0f12;
@@ -265,7 +265,7 @@
   <div class="header-wrapper">
     <div class="header-inner">
       <div class="top-bar">
-        <div class="site-title">⚡ HomeLab Directory</div>
+        <div class="site-title">⚡ HomeLab Directory for Rickey Suray</div>
         <span class="badge-pill badge-green" id="link-counter">0 LINKS</span>
       </div>
 
@@ -292,10 +292,10 @@
         {
           section: "🌐 Core Network & Gateway",
           links: [
-            { icon: "🛡️", name: "AdGuard Home", sub: "192.168.1.x:3000 • DNS Sinkhole", url: "#", tag: "DNS", badge: "green" },
-            { icon: "🔀", name: "Nginx Proxy Manager", sub: "192.168.1.x:81 • Reverse Proxy", url: "#", tag: "PROXY", badge: "blue" },
-            { icon: "☁️", name: "Cloudflare Zero Trust", sub: "Cloudflare Tunnel Dashboard", url: "#", tag: "TUNNEL", badge: "orange" },
-            { icon: "📡", name: "Router / Gateway Admin", sub: "192.168.1.1 • Primary LAN", url: "#", tag: "LAN", badge: "blue" }
+            { icon: "🛡️", name: "AdGuard Home", sub: "192.168.1.212:3000 • DNS Sinkhole", url: "http://192.168.1.212:3000", tag: "DNS", badge: "green" },
+            { icon: "🔀", name: "Nginx Proxy Manager", sub: "192.168.1.211x:81 • Reverse Proxy", url: "http://192.168.1.212", tag: "PROXY", badge: "blue" },
+            { icon: "☁️", name: "Cloudflare Zero Trust", sub: "Cloudflare Tunnel Dashboard", url: "http://192.168.1.212", tag: "TUNNEL", badge: "orange" },
+            { icon: "📡", name: "Router / Gateway Admin", sub: "192.168.1.1.254 • Primary LAN", url: "http://192.168.1.254", tag: "LAN", badge: "blue" }
           ]
         },
         {
@@ -303,8 +303,9 @@
           links: [
             { icon: "📊", name: "Uptime / Server Metrics", sub: "Infrastructure Health", url: "#", tag: "MONITOR", badge: "green" },
             { icon: "🔑", name: "Vault / Password Manager", sub: "Self-hosted Credentials", url: "#", tag: "SECURITY", badge: "orange" },
-            { icon: "📚", name: "Homelab Wiki / Notes", sub: "Ubuntu & Docker Runbooks", url: "#", tag: "DOCS", badge: "blue" }
-          ]
+            { icon: "📚", name: "Homelab Wiki / Notes", sub: "Ubuntu & Docker Runbooks", url: "#", tag: "DOCS", badge: "blue" },
+            { icon: "", name: "Beszel", sub: "Monitoring Tools", url: "http://192.168.1.211:8099", tag: "DOCS", badge: "blue" }
+		]
         }
       ],
 
@@ -400,7 +401,7 @@
               </div>
               <div class="link-list">
                 ${filtered.map(link => `
-                  <a href="${link.url}" target="_blank" rel="noopener noreferrer" class="link-row">
+                  <a href="${link.url}" class="link-row">
                     <div class="link-left">
                       <span class="link-icon">${link.icon}</span>
                       <div class="link-info">
