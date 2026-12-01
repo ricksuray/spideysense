@@ -171,6 +171,52 @@
       font-weight: 600;
     }
 
+    .additional-toggle-btn {
+      width: 100%;
+      background: rgba(10, 132, 255, 0.08);
+      border: 1px solid rgba(10, 132, 255, 0.28);
+      color: var(--accent-blue);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .additional-toggle-btn:hover {
+      background: rgba(10, 132, 255, 0.15);
+      border-color: var(--accent-blue);
+    }
+
+    .additional-toggle-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .additional-arrow {
+      font-size: 12px;
+      transition: transform 0.2s ease;
+      display: inline-block;
+    }
+
+    .additional-arrow.open {
+      transform: rotate(90deg);
+    }
+
+    .additional-list-wrapper {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
     .link-list {
       display: flex;
       flex-direction: column;
@@ -363,6 +409,13 @@
     };
 
     let currentTab = 'homelab';
+    let additionalLinksData = null; // Loaded from /reports/additional-links.json after auth
+    let additionalAuthFailed = false;
+    const additionalExpanded = {
+      homelab: false,
+      homecontrol: false,
+      homeapps: false
+    };
 
     function switchTab(tabName) {
       currentTab = tabName;
@@ -371,6 +424,58 @@
       });
       renderLinks();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function loadProtectedAdditionalLinks(interactive = false) {
+      try {
+        const res = await fetch('/additional-links.json', {
+          cache: 'no-store',
+          credentials: 'include'
+        });
+        if (!res.ok) {
+          additionalAuthFailed = true;
+          return false;
+        }
+        additionalLinksData = await res.json();
+        additionalAuthFailed = false;
+        return true;
+      } catch (err) {
+        additionalAuthFailed = true;
+        return false;
+      }
+    }
+
+    async function toggleAdditional(tabName) {
+      if (!additionalLinksData) {
+        const ok = await loadProtectedAdditionalLinks(true);
+        if (!ok) {
+          renderLinks();
+          return;
+        }
+        additionalExpanded[tabName] = true;
+      } else {
+        additionalExpanded[tabName] = !additionalExpanded[tabName];
+      }
+      renderLinks();
+    }
+
+    function renderLinkRow(link) {
+      return `
+        <a href="${link.url}" class="link-row">
+          <div class="link-left">
+            <span class="link-icon">${link.icon}</span>
+            <div class="link-info">
+              <span class="link-name">${link.name}</span>
+              <span class="link-sub">${link.sub}</span>
+            </div>
+          </div>
+          <div class="link-right">
+            ${link.url.startsWith('/reports/') ? `<button type="button" onclick="triggerReportRun(event, '${link.url}', this)" style="background:#2c2c30;color:#e5e5ea;border:1px solid #3a3a3c;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer;margin-right:6px;">&#9654; Run</button>` : ''}
+            <span class="badge-pill badge-${link.badge}">${link.tag}</span>
+            <span class="chevron">›</span>
+          </div>
+        </a>
+      `;
     }
 
     function renderLinks() {
@@ -397,28 +502,59 @@
                 <span class="card-count">${filtered.length}</span>
               </div>
               <div class="link-list">
-                ${filtered.map(link => `
-                  <a href="${link.url}" class="link-row">
-                    <div class="link-left">
-                      <span class="link-icon">${link.icon}</span>
-                      <div class="link-info">
-                        <span class="link-name">${link.name}</span>
-                        <span class="link-sub">${link.sub}</span>
-                      </div>
-                    </div>
-                    <div class="link-right">
-                      <span class="badge-pill badge-${link.badge}">${link.tag}</span>
-                      <span class="chevron">›</span>
-                    </div>
-                  </a>
-                `).join('')}
+                ${filtered.map(renderLinkRow).join('')}
               </div>
             </div>
           `;
         }
       });
 
-      if (totalVisible === 0) {
+      // Protected Additional Links Section
+      if (additionalLinksData && additionalLinksData[currentTab]) {
+        const extraFiltered = additionalLinksData[currentTab].filter(item =>
+          item.name.toLowerCase().includes(query) ||
+          item.sub.toLowerCase().includes(query) ||
+          item.tag.toLowerCase().includes(query)
+        );
+
+        if (extraFiltered.length > 0) {
+          totalVisible += extraFiltered.length;
+          const isOpen = query.length > 0 || additionalExpanded[currentTab];
+          html += `
+            <div class="card">
+              <button type="button" class="additional-toggle-btn" onclick="toggleAdditional('${currentTab}')">
+                <span>📎 Additional Links</span>
+                <span class="additional-toggle-right">
+                  <span class="badge-pill badge-blue">${extraFiltered.length}</span>
+                  <span class="additional-arrow ${isOpen ? 'open' : ''}">▶</span>
+                </span>
+              </button>
+              ${isOpen ? `
+                <div class="additional-list-wrapper">
+                  <div class="link-list">
+                    ${extraFiltered.map(renderLinkRow).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }
+      } else {
+        // Locked state until Nginx Basic Auth succeeds
+        html += `
+          <div class="card">
+            <button type="button" class="additional-toggle-btn" onclick="toggleAdditional('${currentTab}')">
+              <span>🔒 Additional Links</span>
+              <span class="additional-toggle-right">
+                <span class="badge-pill badge-orange">${additionalAuthFailed ? 'AUTH REQUIRED' : 'LOCKED'}</span>
+                <span class="additional-arrow">▶</span>
+              </span>
+            </button>
+          </div>
+        `;
+      }
+
+      if (totalVisible === 0 && additionalLinksData) {
         html = `<div class="card empty-state">No links matching "<strong>${query}</strong>" in this tab.</div>`;
       }
 
@@ -427,6 +563,35 @@
     }
 
     renderLinks();
+
+    async function triggerReportRun(e, reportUrl, btn) {
+      e.preventDefault();
+      e.stopPropagation();
+      const key = reportUrl.replace('/reports/', '').replace('.html', '');
+      const orig = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = 'Running...';
+      btn.style.opacity = '0.7';
+      try {
+        const res = await fetch('/api/run/' + key, { method: 'POST', credentials: 'include' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        btn.innerHTML = 'Started &#10003;';
+        btn.style.color = '#30d158';
+        btn.style.borderColor = '#30d158';
+        setTimeout(checkSystemStoplight, 4000);
+        setTimeout(checkSystemStoplight, 12000);
+      } catch (err) {
+        btn.innerHTML = 'Error';
+        btn.style.color = '#ff453a';
+      }
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.innerHTML = orig;
+        btn.style.color = '#e5e5ea';
+        btn.style.borderColor = '#3a3a3c';
+        btn.style.opacity = '1';
+      }, 6000);
+    }
 
     const REPORT_TARGETS = [
       { tab: "homelab", url: "/reports/homelab-git.html", name: "Forgejo Config Sync" },
@@ -445,13 +610,18 @@
       const now = Date.now();
       const maxAgeMs = 36 * 60 * 60 * 1000;
 
+      // Also attempt silent load of protected additional links if session is already authenticated
+      if (!additionalLinksData) {
+        await loadProtectedAdditionalLinks(false);
+      }
+
       await Promise.all(REPORT_TARGETS.map(async (target) => {
         let level = 0;
         let tagText = "OK";
         let badgeColor = "green";
 
         try {
-          const res = await fetch(target.url, { cache: "no-store" });
+          const res = await fetch(target.url, { cache: "no-store", credentials: "include" });
           if (!res.ok) {
             level = 2;
             tagText = "MISSING";
@@ -496,7 +666,6 @@
         }
       }));
 
-      // Sort red alerts first, then yellow warnings
       issues.sort((a, b) => b.level - a.level);
       const redCount = issues.filter(i => i.level === 2).length;
       const yellowCount = issues.filter(i => i.level === 1).length;
