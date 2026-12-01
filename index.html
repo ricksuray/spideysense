@@ -260,7 +260,10 @@
     <div class="header-inner">
       <div class="top-bar">
         <div class="site-title">⚡ HomeLab Directory for Rickey Suray</div>
-        <span class="badge-pill badge-green" id="link-counter">0 LINKS</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="badge-pill badge-blue" id="health-stoplight" style="cursor:pointer;" title="Click to inspect report status">⏳ CHECKING</span>
+          <span class="badge-pill badge-green" id="link-counter">0 LINKS</span>
+        </div>
       </div>
 
       <div class="tab-bar">
@@ -424,6 +427,108 @@
     }
 
     renderLinks();
+
+    const REPORT_TARGETS = [
+      { tab: "homelab", url: "/reports/homelab-git.html", name: "Forgejo Config Sync" },
+      { tab: "homecontrol", url: "/reports/homecontrol-health.html", name: "HomeControl Health" },
+      { tab: "homecontrol", url: "/reports/homecontrol-backup.html", name: "HomeControl Backups" },
+      { tab: "homecontrol", url: "/reports/homecontrol-disks.html", name: "HomeControl Disks" },
+      { tab: "homecontrol", url: "/reports/homecontrol-batteries.html", name: "Smart Home Batteries" },
+      { tab: "homeapps", url: "/reports/homeapps-health.html", name: "HomeApps Health" },
+      { tab: "homeapps", url: "/reports/homeapps-backup.html", name: "HomeApps Backups" },
+      { tab: "homeapps", url: "/reports/homeapps-disks.html", name: "HomeApps Disks" }
+    ];
+
+    async function checkSystemStoplight() {
+      const pill = document.getElementById("health-stoplight");
+      const issues = [];
+      const now = Date.now();
+      const maxAgeMs = 36 * 60 * 60 * 1000;
+
+      await Promise.all(REPORT_TARGETS.map(async (target) => {
+        let level = 0;
+        let tagText = "OK";
+        let badgeColor = "green";
+
+        try {
+          const res = await fetch(target.url, { cache: "no-store" });
+          if (!res.ok) {
+            level = 2;
+            tagText = "MISSING";
+            badgeColor = "red";
+          } else {
+            const html = await res.text();
+            const lastMod = res.headers.get("Last-Modified");
+            const isStale = lastMod && (now - new Date(lastMod).getTime() > maxAgeMs);
+
+            const bodyHtml = html.replace(/<head>[\s\S]*?<\/head>/i, "");
+            if (/class=['"][^'"]*badge-red[^'"]*['"]|DISK FAILURE|ALERT:\s*FAILED/i.test(bodyHtml)) {
+              level = 2;
+              tagText = "ALERT";
+              badgeColor = "red";
+            } else if (/class=['"][^'"]*badge-orange[^'"]*['"]|WARNING:|Stale|No Snapshots|UNREACHABLE/i.test(bodyHtml)) {
+              level = 1;
+              tagText = "ATTN";
+              badgeColor = "orange";
+            } else if (isStale) {
+              level = 1;
+              tagText = "STALE";
+              badgeColor = "orange";
+            }
+          }
+        } catch (err) {
+          level = 2;
+          tagText = "ERROR";
+          badgeColor = "red";
+        }
+
+        (PORTAL_DATA[target.tab] || []).forEach(sec => {
+          sec.links.forEach(link => {
+            if (link.url === target.url) {
+              link.tag = tagText;
+              link.badge = badgeColor;
+            }
+          });
+        });
+
+        if (level > 0) {
+          issues.push({ ...target, level, tagText });
+        }
+      }));
+
+      // Sort red alerts first, then yellow warnings
+      issues.sort((a, b) => b.level - a.level);
+      const redCount = issues.filter(i => i.level === 2).length;
+      const yellowCount = issues.filter(i => i.level === 1).length;
+      let cycleIdx = 0;
+
+      const cycleIssues = () => {
+        const item = issues[cycleIdx % issues.length];
+        cycleIdx++;
+        switchTab(item.tab);
+      };
+
+      if (redCount > 0) {
+        pill.className = "badge-pill badge-red";
+        pill.textContent = redCount === 1 ? "🔴 1 CRITICAL ALERT" : `🔴 ${redCount} CRITICAL ALERTS`;
+        pill.title = "Click to cycle: " + issues.map(i => `${i.name} (${i.tagText})`).join(" • ");
+        pill.onclick = cycleIssues;
+      } else if (yellowCount > 0) {
+        pill.className = "badge-pill badge-orange";
+        pill.textContent = yellowCount === 1 ? "🟡 1 NEEDS ATTENTION" : `🟡 ${yellowCount} NEED ATTENTION`;
+        pill.title = "Click to cycle: " + issues.map(i => `${i.name} (${i.tagText})`).join(" • ");
+        pill.onclick = cycleIssues;
+      } else {
+        pill.className = "badge-pill badge-green";
+        pill.textContent = "🟢 ALL NOMINAL";
+        pill.title = "All 8 reports healthy and up to date (click to re-check)";
+        pill.onclick = () => { checkSystemStoplight(); };
+      }
+
+      renderLinks();
+    }
+
+    checkSystemStoplight();
   </script>
 </body>
 </html>
