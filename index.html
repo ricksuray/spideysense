@@ -46,7 +46,6 @@
       padding: 10px 10px 40px 10px;
     }
 
-    /* Sticky Top Header & Tabs */
     .header-wrapper {
       position: sticky;
       top: 0;
@@ -94,7 +93,6 @@
     .badge-blue { background: var(--blue-bg); color: var(--blue-text); }
     .badge-red { background: var(--red-bg); color: var(--red-text); }
 
-    /* Segmented iOS-style Tab Bar */
     .tab-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -125,7 +123,6 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
     }
 
-    /* Quick Filter Bar */
     .search-box {
       width: 100%;
       background: var(--bg-card);
@@ -146,7 +143,6 @@
       border-color: var(--accent-blue);
     }
 
-    /* Cards matching email structure */
     .card {
       background: var(--bg-card);
       border-radius: 14px;
@@ -175,7 +171,6 @@
       font-weight: 600;
     }
 
-    /* Link Rows */
     .link-list {
       display: flex;
       flex-direction: column;
@@ -261,7 +256,6 @@
 </head>
 <body>
 
-  <!-- Sticky Navigation -->
   <div class="header-wrapper">
     <div class="header-inner">
       <div class="top-bar">
@@ -279,23 +273,18 @@
     </div>
   </div>
 
-  <!-- Main Content Area -->
   <div class="container" id="app-container"></div>
 
   <script>
-    // =========================================================================
-    // EASY LINK CONFIGURATION — Add or edit your links right here!
-    // Badges available: "green", "blue", "orange", "red"
-    // =========================================================================
     const PORTAL_DATA = {
       homelab: [
         {
           section: "🌐 Core Network & Gateway",
           links: [
             { icon: "🛡️", name: "AdGuard Home", sub: "192.168.1.212:3000 • DNS Sinkhole", url: "http://192.168.1.212:3000", tag: "DNS", badge: "green" },
-            { icon: "🔀", name: "Nginx Proxy Manager", sub: "192.168.1.211x:81 • Reverse Proxy", url: "http://192.168.1.212", tag: "PROXY", badge: "blue" },
-            { icon: "☁️", name: "Cloudflare Zero Trust", sub: "Cloudflare Tunnel Dashboard", url: "http://192.168.1.212", tag: "TUNNEL", badge: "orange" },
-            { icon: "📡", name: "Router / Gateway Admin", sub: "192.168.1.1.254 • Primary LAN", url: "http://192.168.1.254", tag: "LAN", badge: "blue" }
+            { icon: "🔀", name: "Nginx Proxy Manager", sub: "192.168.1.211:81 • Reverse Proxy", url: "http://192.168.1.211:81", tag: "PROXY", badge: "blue" },
+            { icon: "☁️", name: "Cloudflare Zero Trust", sub: "Cloudflare Tunnel Dashboard", url: "https://one.dash.cloudflare.com", tag: "TUNNEL", badge: "orange" },
+            { icon: "📡", name: "Router / Gateway Admin", sub: "192.168.1.254 • Primary LAN", url: "http://192.168.1.254", tag: "LAN", badge: "blue" }
           ]
         },
         {
@@ -304,8 +293,14 @@
             { icon: "📊", name: "Uptime / Server Metrics", sub: "Infrastructure Health", url: "#", tag: "MONITOR", badge: "green" },
             { icon: "🔑", name: "Vault / Password Manager", sub: "Self-hosted Credentials", url: "#", tag: "SECURITY", badge: "orange" },
             { icon: "📚", name: "Homelab Wiki / Notes", sub: "Ubuntu & Docker Runbooks", url: "#", tag: "DOCS", badge: "blue" },
-            { icon: "", name: "Beszel", sub: "Monitoring Tools", url: "http://192.168.1.211:8099", tag: "DOCS", badge: "blue" }
-		]
+            { icon: "☠️", name: "Beszel", sub: "Monitoring Tools", url: "http://192.168.1.211:8099", tag: "MONITOR", badge: "blue" }
+          ]
+        },
+        {
+          section: "📋 Reports",
+          links: [
+            { icon: "🔀", name: "Forgejo Config Sync Status", sub: "/reports/homelab-git.html • Latest Audit", url: "/reports/homelab-git.html", tag: "LOCKED", badge: "orange" }
+          ]
         }
       ],
 
@@ -327,11 +322,12 @@
           ]
         },
         {
-          section: "📋 Report Links",
+          section: "📋 Daily Reports",
           links: [
-            { icon: "⚡", name: "Daily Health Audit Report", sub: "/reports/homecontrol-health.html", url: "#", tag: "HTML", badge: "orange" },
-            { icon: "🛡️", name: "Fail2Ban & SSH Security Log", sub: "/reports/security-audit.html", url: "#", tag: "SECURITY", badge: "orange" },
-            { icon: "🔋", name: "CyberPower UPS Telemetry", sub: "/reports/ups-status.html", url: "#", tag: "NUT UPS", badge: "orange" }
+            { icon: "⚡", name: "Master Health Dashboard", sub: "/reports/homecontrol-health.html • Latest Run", url: "/reports/homecontrol-health.html", tag: "LOCKED", badge: "orange" },
+            { icon: "📦", name: "Docker & Smarthome Backup", sub: "/reports/homecontrol-backup.html • GDrive & USB", url: "/reports/homecontrol-backup.html", tag: "LOCKED", badge: "orange" },
+            { icon: "💾", name: "Disk Array & S.M.A.R.T. Health", sub: "/reports/homecontrol-disks.html • Storage Vaults", url: "/reports/homecontrol-disks.html", tag: "LOCKED", badge: "orange" },
+            { icon: "🔋", name: "Smart Home Battery Report", sub: "/reports/homecontrol-batteries.html • HA Sensors", url: "/reports/homecontrol-batteries.html", tag: "LOCKED", badge: "orange" }
           ]
         }
       ],
@@ -355,16 +351,14 @@
         {
           section: "📋 Reports",
           links: [
-            { icon: "🐳", name: "HomeApps Container Stats", sub: "/reports/homeapps-docker.html", url: "#", tag: "REPORT", badge: "orange" },
-            { icon: "💾", name: "Backup & Storage Integrity", sub: "/reports/backup-status.html", url: "#", tag: "BACKUP", badge: "orange" }
+            { icon: "⚡", name: "HomeApps Master Health", sub: "/reports/homeapps-health.html • Latest Run", url: "/reports/homeapps-health.html", tag: "LOCKED", badge: "orange" },
+            { icon: "📦", name: "Docker & App Backups", sub: "/reports/homeapps-backup.html • Latest Run", url: "/reports/homeapps-backup.html", tag: "LOCKED", badge: "orange" },
+            { icon: "💾", name: "Disk Array & S.M.A.R.T. Health", sub: "/reports/homeapps-disks.html • Storage Vaults", url: "/reports/homeapps-disks.html", tag: "LOCKED", badge: "orange" }
           ]
         }
       ]
     };
 
-    // =========================================================================
-    // RENDERING & TAB LOGIC (No need to edit below unless customizing UI)
-    // =========================================================================
     let currentTab = 'homelab';
 
     function switchTab(tabName) {
@@ -429,7 +423,6 @@
       document.getElementById('link-counter').textContent = `${totalVisible} LINK${totalVisible === 1 ? '' : 'S'}`;
     }
 
-    // Initialize on load
     renderLinks();
   </script>
 </body>

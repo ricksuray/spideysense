@@ -1,0 +1,87 @@
+<html>
+<head>
+  <meta charset='UTF-8'>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #0f0f12; color: #e1e1e6; margin: 0; padding: 8px; }
+    .card { background: #1c1c1f; border-radius: 14px; padding: 14px; margin-bottom: 8px; border: 1px solid #2c2c30; }
+    .title { font-size: 11px; font-weight: 700; color: #0a84ff; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; border-bottom: 1px solid #2c2c30; padding-bottom: 4px; }
+    .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 14px; }
+    .label { color: #9898ed; }
+    .value { font-weight: 600; color: #ffffff; }
+    .badge-green { background: #243b24; color: #30d158; padding: 2px 6px; border-radius: 6px; font-size: 11px; font-weight: bold; }
+    .badge-red { background: #3b2424; color: #ff453a; padding: 2px 6px; border-radius: 6px; font-size: 11px; font-weight: bold; }
+    .code-box { background: #000000; padding: 8px; border-radius: 8px; font-family: 'SF Mono', Menlo, Monaco, monospace; font-size: 11px; color: #30d158; overflow-x: auto; white-space: pre-wrap; margin-top: 4px; border: 1px solid #1c1c1f; line-height: 1.5; }
+  </style>
+</head>
+<body>
+
+  <!-- Global Storage Array Overview -->
+  <div class='card'>
+    <div class='title'>💾 Homeapps Disk Arrays &amp; Storage Vaults</div>
+    <div class='row'><span class='label'>Array Status:&nbsp; </span><span class='value'><span class='badge-green'>ALL DISKS HEALTHY</span></span></div>
+    <div class='row'><span class='label'>Report Timestamp:&nbsp; </span><span class='value'>11/30/2026 11:44 PM</span></div>
+  </div>
+
+  <!-- Physical Hardware Telemetry Cards -->
+  
+    <div class='card'>
+      <div class='title' style='display:flex; justify-content:space-between; align-items:center;'>
+        <span>💿 /dev/sda (476.9G)</span>
+        <span class='badge-green'>✅ PASSED</span>
+      </div>
+      <div class='row'><span class='label'>Drive Model:&nbsp; </span><span class='value'>Patriot P210 512GB</span></div>
+      <div class='row'><span class='label'>Core Temperature:&nbsp; </span><span class='value' style='color:#ff9f0a;'>40°C</span></div>
+      <div class='row'><span class='label'>SMART Status:&nbsp; </span><span class='value' style='color:#30d158;'>PASSED</span></div>
+    </div>
+    <div class='card'>
+      <div class='title' style='display:flex; justify-content:space-between; align-items:center;'>
+        <span>💿 /dev/sdb (931.5G)</span>
+        <span class='badge-green'>✅ PASSED</span>
+      </div>
+      <div class='row'><span class='label'>Drive Model:&nbsp; </span><span class='value'>CT1000MX500SSD1</span></div>
+      <div class='row'><span class='label'>Core Temperature:&nbsp; </span><span class='value' style='color:#ff9f0a;'>42°C</span></div>
+      <div class='row'><span class='label'>SMART Status:&nbsp; </span><span class='value' style='color:#30d158;'>PASSED</span></div>
+    </div>
+    <div class='card'>
+      <div class='title' style='display:flex; justify-content:space-between; align-items:center;'>
+        <span>💿 /dev/sdc (0B)</span>
+        <span class='badge-green'>✅ PASSED</span>
+      </div>
+      <div class='row'><span class='label'>Drive Model:&nbsp; </span><span class='value'>Generic Disk Storage</span></div>
+      <div class='row'><span class='label'>Core Temperature:&nbsp; </span><span class='value' style='color:#ff9f0a;'>N/A</span></div>
+      <div class='row'><span class='label'>SMART Status:&nbsp; </span><span class='value' style='color:#30d158;'>PASSED (Basic State)</span></div>
+    </div>
+    <div class='card'>
+      <div class='title' style='display:flex; justify-content:space-between; align-items:center;'>
+        <span>💿 /dev/sr0 (1024M)</span>
+        <span class='badge-green'>✅ PASSED</span>
+      </div>
+      <div class='row'><span class='label'>Drive Model:&nbsp; </span><span class='value'>Flash Drive</span></div>
+      <div class='row'><span class='label'>Core Temperature:&nbsp; </span><span class='value' style='color:#ff9f0a;'>N/A</span></div>
+      <div class='row'><span class='label'>SMART Status:&nbsp; </span><span class='value' style='color:#30d158;'>PASSED (Basic State)</span></div>
+    </div>
+    <div class='card'>
+      <div class='title' style='display:flex; justify-content:space-between; align-items:center;'>
+        <span>💿 /dev/nvme0n1 (953.9G)</span>
+        <span class='badge-green'>✅ PASSED</span>
+      </div>
+      <div class='row'><span class='label'>Drive Model:&nbsp; </span><span class='value'>Generic Disk Storage</span></div>
+      <div class='row'><span class='label'>Core Temperature:&nbsp; </span><span class='value' style='color:#ff9f0a;'>N/A</span></div>
+      <div class='row'><span class='label'>SMART Status:&nbsp; </span><span class='value' style='color:#30d158;'>PASSED</span></div>
+    </div>
+
+  <!-- Active Mounting File System Space Allocation -->
+  <div class='card'>
+    <div class='title'>📊 Active File System Space Allocation</div>
+    <div class='code-box' style='color:#0a84ff;'>Filesystem                         Size  Used Avail Use% Mounted on
+efivarfs                           128K   42K   82K  35% /sys/firmware/efi/efivars
+/dev/mapper/ubuntu--vg-ubuntu--lv  936G  123G  775G  14% /
+/dev/nvme0n1p2                     2.0G  346M  1.5G  19% /boot
+/dev/sdb1                          916G   31G  840G   4% /mnt/nextcloud-data
+/dev/nvme0n1p1                     1.1G  6.2M  1.1G   1% /boot/efi
+/dev/sda1                          469G  144G  301G  33% /media/backup_usb</div>
+  </div>
+
+</body>
+</html>
