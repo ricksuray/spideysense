@@ -1,3 +1,4 @@
+ML
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -303,6 +304,156 @@
       color: var(--label-lavender);
       font-size: 13px;
     }
+
+    .notes-btn {
+      background: #2c2c30;
+      color: #e5e5ea;
+      border: 1px solid #3a3a3c;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .notes-btn:hover {
+      background: #3a3a3f;
+      border-color: #55555a;
+    }
+
+    .notes-btn.has-note {
+      background: rgba(10, 132, 255, 0.16);
+      color: var(--accent-blue);
+      border-color: rgba(10, 132, 255, 0.45);
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .modal-sub {
+      font-family: 'SF Mono', Menlo, Monaco, monospace;
+      font-size: 11px;
+      color: var(--label-lavender);
+      margin-top: 2px;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: #8e8e93;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .modal-textarea {
+      width: 100%;
+      min-height: 170px;
+      background: var(--bg-body);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text-primary);
+      font-family: 'SF Mono', Menlo, Monaco, monospace;
+      font-size: 12.5px;
+      line-height: 1.45;
+      resize: vertical;
+      outline: none;
+    }
+
+    .modal-textarea:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .modal-actions-left, .modal-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      background: #2c2c30;
+      color: #e5e5ea;
+      border: 1px solid #3a3a3c;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      background: rgba(255, 69, 58, 0.14);
+      color: var(--red-text);
+      border: 1px solid rgba(255, 69, 58, 0.35);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -329,6 +480,33 @@
   </div>
 
   <div class="container" id="app-container"></div>
+
+  <div class="modal-backdrop" id="notes-modal" onclick="if (event.target === this) closeNoteModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="note-modal-title">Notes</div>
+          <div class="modal-sub" id="note-modal-sub"></div>
+        </div>
+        <button type="button" class="modal-close" onclick="closeNoteModal()">&times;</button>
+      </div>
+
+      <textarea id="note-modal-textarea" class="modal-textarea" placeholder="Add bash commands, runbook notes, credentials hints, or troubleshooting steps..."></textarea>
+
+      <div class="modal-footer">
+        <div class="modal-actions-left">
+          <button type="button" class="btn-danger" onclick="deleteCurrentNote()">Clear</button>
+          <button type="button" class="btn-secondary" onclick="exportNotesJson()" title="Download all notes as JSON">Export</button>
+          <button type="button" class="btn-secondary" onclick="document.getElementById('import-notes-file').click()" title="Restore notes from JSON">Import</button>
+          <input type="file" id="import-notes-file" accept=".json" style="display:none" onchange="importNotesJson(event)">
+        </div>
+        <div class="modal-actions-right">
+          <button type="button" class="btn-secondary" onclick="closeNoteModal()">Cancel</button>
+          <button type="button" class="btn-primary" onclick="saveCurrentNote()">Save Note</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
     const PORTAL_DATA = {
@@ -430,6 +608,8 @@
       ]
     };
 
+    const NOTES_STORAGE_KEY = 'spideysense_link_notes_v1';
+    let activeNoteKey = null;
     let currentTab = 'homelab';
     let additionalLinksData = null;
     let additionalAuthFailed = false;
@@ -439,6 +619,93 @@
       homeapps: false,
       "ubuntu-sandbox": false
     };
+
+    function getAllNotes() {
+      try {
+        return JSON.parse(localStorage.getItem(NOTES_STORAGE_KEY) || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function getNoteKey(link) {
+      return `${currentTab}::${link.name}::${link.url}`;
+    }
+
+    function openNoteModal(e, encodedKey, encodedName, encodedSub) {
+      e.preventDefault();
+      e.stopPropagation();
+      activeNoteKey = decodeURIComponent(encodedKey);
+      const notes = getAllNotes();
+
+      document.getElementById('note-modal-title').textContent = `Notes: ${decodeURIComponent(encodedName)}`;
+      document.getElementById('note-modal-sub').textContent = decodeURIComponent(encodedSub);
+      document.getElementById('note-modal-textarea').value = notes[activeNoteKey] || '';
+      document.getElementById('notes-modal').classList.add('open');
+      setTimeout(() => document.getElementById('note-modal-textarea').focus(), 50);
+    }
+
+    function closeNoteModal() {
+      document.getElementById('notes-modal').classList.remove('open');
+      activeNoteKey = null;
+    }
+
+    function saveCurrentNote() {
+      if (!activeNoteKey) return;
+      const notes = getAllNotes();
+      const text = document.getElementById('note-modal-textarea').value;
+      if (text.trim()) {
+        notes[activeNoteKey] = text;
+      } else {
+        delete notes[activeNoteKey];
+      }
+      localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(notes));
+      closeNoteModal();
+      renderLinks();
+    }
+
+    function deleteCurrentNote() {
+      if (!activeNoteKey) return;
+      const notes = getAllNotes();
+      delete notes[activeNoteKey];
+      localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(notes));
+      document.getElementById('note-modal-textarea').value = '';
+      closeNoteModal();
+      renderLinks();
+    }
+
+    function exportNotesJson() {
+      const blob = new Blob([JSON.stringify(getAllNotes(), null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `spideysense-notes-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+
+    function importNotesJson(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          const merged = { ...getAllNotes(), ...imported };
+          localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(merged));
+          if (activeNoteKey) {
+            document.getElementById('note-modal-textarea').value = merged[activeNoteKey] || '';
+          }
+          renderLinks();
+        } catch {
+          alert('Invalid JSON notes file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeNoteModal();
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && activeNoteKey) saveCurrentNote();
+    });
 
     function switchTab(tabName) {
       currentTab = tabName;
@@ -483,6 +750,13 @@
     }
 
     function renderLinkRow(link) {
+      const notes = getAllNotes();
+      const noteKey = getNoteKey(link);
+      const hasNote = Boolean(notes[noteKey] && notes[noteKey].trim());
+      const safeKey = encodeURIComponent(noteKey);
+      const safeName = encodeURIComponent(link.name);
+      const safeSub = encodeURIComponent(link.sub || link.url);
+
       return `
         <a href="${link.url}" class="link-row">
           <div class="link-left">
@@ -493,6 +767,9 @@
             </div>
           </div>
           <div class="link-right">
+            <button type="button" class="notes-btn ${hasNote ? 'has-note' : ''}" onclick="openNoteModal(event, '${safeKey}', '${safeName}', '${safeSub}')">
+              ${hasNote ? '📝 Note' : 'Notes'}
+            </button>
             ${link.url.startsWith('/reports/') ? `<button type="button" onclick="triggerReportRun(event, '${link.url}', this)" style="background:#2c2c30;color:#e5e5ea;border:1px solid #3a3a3c;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer;margin-right:6px;">&#9654; Run</button>` : ''}
             <span class="badge-pill badge-${link.badge}">${link.tag}</span>
             <span class="chevron">›</span>
@@ -719,5 +996,58 @@
 
     checkSystemStoplight();
   </script>
+<style id="spideysense-notes-left-style">
+/* spideysense-notes-under-desc-left */
+.spideysense-notes-slot {
+  display: block !important;
+  width: fit-content !important;
+  margin-top: 6px !important;
+  margin-left: 0 !important;
+  text-align: left !important;
+  clear: both !important;
+}
+</style>
+<script id="spideysense-notes-left-script">
+(function() {
+  function moveNotesUnderDescription() {
+    const els = Array.from(document.querySelectorAll("button, a, span, div"));
+    els.forEach(el => {
+      if (el.children.length === 0 && el.textContent.trim() === "Notes") {
+        const row = el.closest("[class*=\"link\"], [class*=\"row\"], [class*=\"card\"], [class*=\"item\"], li");
+        if (!row) return;
+
+        const descEl = Array.from(row.querySelectorAll("p, span, div, small"))
+          .find(node => {
+            if (node === el || node.contains(el) || el.contains(node)) return false;
+            const txt = (node.textContent || "").trim();
+            return txt.length > 0 && txt !== "Notes" && !/^(MONITOR|SECURITY|DOCS|PROXY|TUNNEL|LAN|DNS|ATTN)$/i.test(txt);
+          });
+
+        const targetParent = descEl ? descEl.parentElement : row;
+        let slot = targetParent.querySelector(".spideysense-notes-slot");
+        if (!slot) {
+          slot = document.createElement("div");
+          slot.className = "spideysense-notes-slot";
+          if (descEl && descEl.parentElement === targetParent) {
+            descEl.insertAdjacentElement("afterend", slot);
+          } else {
+            targetParent.appendChild(slot);
+          }
+        }
+        if (el.parentElement !== slot) {
+          slot.appendChild(el);
+        }
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(moveNotesUnderDescription, 150));
+  } else {
+    setTimeout(moveNotesUnderDescription, 150);
+  }
+  new MutationObserver(() => moveNotesUnderDescription()).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>
