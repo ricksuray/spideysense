@@ -24,7 +24,8 @@
     { "icon": "🌉", "name": "Homebridge", "sub": "192.168.1.211:8581", "url": "http://192.168.1.211:8581/", "tag": "PORT 8581", "badge": "blue" },
     { "icon": "⚙️", "name": "Cockpit (HomeControl)", "sub": "192.168.1.211:9090", "url": "https://192.168.1.211:9090/system", "tag": "SYSTEM", "badge": "orange" },
     { "icon": "🎵", "name": "Music Assistant", "sub": "192.168.1.211:8095 • LG Soundbar", "url": "http://192.168.1.211:8095/#/discover?player=LG%20Soundbar", "tag": "MEDIA", "badge": "blue" },
-    { "icon": "📊", "name": "Beszel (HomeControl)", "sub": "192.168.1.211:8099", "url": "http://192.168.1.211:8099/system/2txanimpaouhxjj", "tag": "MONITOR", "badge": "green" }
+    { "icon": "📊", "name": "Beszel (HomeControl)", "sub": "192.168.1.211:8099", "url": "http://192.168.1.211:8099/system/2txanimpaouhxjj", "tag": "MONITOR", "badge": "green" },
+    { "icon": "⏱️", "name": "Active Crontab (crontab -l)", "sub": "/reports/crontab.html • Scheduled Jobs", "url": "/reports/crontab.html", "tag": "CRON", "badge": "blue" }
   ],
   "homeapps": [
     { "icon": "🟢", "name": "Uptime Kuma", "sub": "homeapps:3001/dashboard", "url": "http://homeapps:3001/dashboard", "tag": "MONITOR", "badge": "green" },
@@ -52,6 +53,13 @@
     { "icon": "🐳", "name": "Portainer (HomeApps)", "sub": "192.168.1.212:9443", "url": "https://192.168.1.212:9443/#!/3/docker/stacks", "tag": "DOCKER", "badge": "blue" },
     { "icon": "⚙️", "name": "Cockpit (HomeApps)", "sub": "192.168.1.212:9090", "url": "https://192.168.1.212:9090/=192.168.1.212/system", "tag": "SYSTEM", "badge": "orange" },
     { "icon": "🔑", "name": "Service Login (Port 9925)", "sub": "192.168.1.212:9925/login", "url": "http://192.168.1.212:9925/login", "tag": "PORT 9925", "badge": "blue" },
-    { "icon": "🔔", "name": "ntfy Notifications", "sub": "192.168.1.212:8190", "url": "http://192.168.1.212:8190/", "tag": "ALERTS", "badge": "green" }
+    { "icon": "🔔", "name": "ntfy Notifications", "sub": "192.168.1.212:8190", "url": "http://192.168.1.212:8190/", "tag": "ALERTS", "badge": "green" },
+    { "icon": "⏱️", "name": "Active Crontab (crontab -l)", "sub": "/reports/crontab.html • Scheduled Jobs", "url": "/reports/crontab.html", "tag": "CRON", "badge": "blue" }
+  ],
+  "ubuntu-sandbox": [
+    { "icon": "🖥️", "name": "Google Cloud Shell", "sub": "shell.cloud.google.com", "url": "https://shell.cloud.google.com/?pli=1&show=ide%2Cterminal", "tag": "CLOUD", "badge": "blue" },
+    { "icon": "☁️", "name": "Google Cloud Compute Engine", "sub": "console.cloud.google.com/compute", "url": "https://console.cloud.google.com/compute/instances", "tag": "VPS", "badge": "orange" },
+    { "icon": "🐧", "name": "Ubuntu Manpages & Docs", "sub": "manpages.ubuntu.com", "url": "https://manpages.ubuntu.com/", "tag": "DOCS", "badge": "blue" },
+    { "icon": "⏱️", "name": "Active Crontab (crontab -l)", "sub": "/reports/crontab.html • Scheduled Jobs", "url": "/reports/crontab.html", "tag": "CRON", "badge": "blue" }
   ]
 }

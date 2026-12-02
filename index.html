@@ -123,6 +123,11 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
     }
 
+    .tab-btn-full {
+      grid-column: 1 / -1;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
     .search-box {
       width: 100%;
       background: var(--bg-card);
@@ -313,9 +318,10 @@
       </div>
 
       <div class="tab-bar">
-        <button class="tab-btn active" data-tab="homelab" onclick="switchTab('homelab')">HomeLab</button>
+        <button class="tab-btn tab-btn-full active" data-tab="homelab" onclick="switchTab('homelab')">HomeLab</button>
         <button class="tab-btn" data-tab="homecontrol" onclick="switchTab('homecontrol')">HomeControl</button>
         <button class="tab-btn" data-tab="homeapps" onclick="switchTab('homeapps')">HomeApps</button>
+        <button class="tab-btn" data-tab="ubuntu-sandbox" onclick="switchTab('ubuntu-sandbox')">Ubuntu-Sandbox</button>
       </div>
 
       <input type="text" id="searchInput" class="search-box" placeholder="Filter links, ports, or tools..." oninput="renderLinks()">
@@ -393,7 +399,7 @@
         {
           section: "🌍 External Links (Remote)",
           links: [
-            { icon: "🔗", name: "Public App Gateway", sub: "apps.yourdomain.com", url: "#", tag: "EXTERNAL", badge: "green" },
+            { icon: "🔗", name: "Public App Gateway", sub: "apps.yourdomain.com", url: "#", tag: "EXTERNAL", badge:"green" },
             { icon: "📡", name: "Remote Media / Tools", sub: "Cloudflare Tunneled Endpoint", url: "#", tag: "TUNNEL", badge: "green" }
           ]
         },
@@ -405,16 +411,33 @@
             { icon: "💾", name: "Disk Array & S.M.A.R.T. Health", sub: "/reports/homeapps-disks.html • Storage Vaults", url: "/reports/homeapps-disks.html", tag: "LOCKED", badge: "orange" }
           ]
         }
+      ],
+
+      "ubuntu-sandbox": [
+        {
+          section: "🧪 Google VPS Access & Sandbox",
+          links: [
+            { icon: "🖥️", name: "Google Cloud VM Console", sub: "GCP Compute Instance", url: "https://console.cloud.google.com/compute/instances", tag: "GCP", badge: "blue" },
+            { icon: "💻", name: "Web SSH / Browser Terminal", sub: "Google Cloud SSH-in-Browser", url: "https://ssh.cloud.google.com/", tag: "SSH", badge: "green" }
+          ]
+        },
+        {
+          section: "📚 Bash & Linux Lab Notes",
+          links: [
+            { icon: "🐚", name: "Bash Scripting Reference", sub: "GNU Bash Manual & ShellCheck", url: "https://www.shellcheck.net/", tag: "BASH", badge: "orange" }
+          ]
+        }
       ]
     };
 
     let currentTab = 'homelab';
-    let additionalLinksData = null; // Loaded from /reports/additional-links.json after auth
+    let additionalLinksData = null;
     let additionalAuthFailed = false;
     const additionalExpanded = {
       homelab: false,
       homecontrol: false,
-      homeapps: false
+      homeapps: false,
+      "ubuntu-sandbox": false
     };
 
     function switchTab(tabName) {
@@ -509,7 +532,6 @@
         }
       });
 
-      // Protected Additional Links Section
       if (additionalLinksData && additionalLinksData[currentTab]) {
         const extraFiltered = additionalLinksData[currentTab].filter(item =>
           item.name.toLowerCase().includes(query) ||
@@ -540,7 +562,6 @@
           `;
         }
       } else {
-        // Locked state until Nginx Basic Auth succeeds
         html += `
           <div class="card">
             <button type="button" class="additional-toggle-btn" onclick="toggleAdditional('${currentTab}')">
@@ -610,7 +631,6 @@
       const now = Date.now();
       const maxAgeMs = 36 * 60 * 60 * 1000;
 
-      // Also attempt silent load of protected additional links if session is already authenticated
       if (!additionalLinksData) {
         await loadProtectedAdditionalLinks(false);
       }
